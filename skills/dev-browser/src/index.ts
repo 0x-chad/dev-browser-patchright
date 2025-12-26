@@ -1,5 +1,5 @@
 import express, { type Express, type Request, type Response } from "express";
-import { chromium, type BrowserContext, type Page } from "playwright";
+import { chromium, type BrowserContext, type Page } from "patchright";
 import { mkdirSync } from "fs";
 import { join } from "path";
 import type { Socket } from "net";
@@ -85,6 +85,14 @@ export async function serve(options: ServeOptions = {}): Promise<DevBrowserServe
     args: [`--remote-debugging-port=${cdpPort}`],
   });
   console.log("Browser launched with persistent profile...");
+
+  // Close the default blank page that persistent context creates
+  const initialPages = context.pages();
+  for (const page of initialPages) {
+    if (page.url() === "about:blank") {
+      await page.close();
+    }
+  }
 
   // Get the CDP WebSocket endpoint from Chrome's JSON API (with retry for slow startup)
   const cdpResponse = await fetchWithRetry(`http://127.0.0.1:${cdpPort}/json/version`);

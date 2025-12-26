@@ -47,9 +47,9 @@ jobs:
         working-directory: skills/dev-browser
         run: npm install
 
-      - name: Install Playwright browsers
+      - name: Install Patchright browsers
         working-directory: skills/dev-browser
-        run: npx playwright install --with-deps chromium
+        run: npx patchright install --with-deps chromium
 
       - name: Run tests
         working-directory: skills/dev-browser
